@@ -86,7 +86,7 @@ The driver shows one page at a time, chosen by what the hotspot is doing:
 | Page | Shown when |
 |---|---|
 | `idle` | nothing is being received |
-| `call` | **any single-stream mode** is active — D-Star, DMR simplex, System Fusion, P25, NXDN, POCSAG, FM. The `banner` adapts its logo and name to the mode. |
+| `call` | **any single-stream mode** is active — D-Star, DMR simplex, System Fusion, P25, NXDN, M17, POCSAG, FM. The `banner` adapts its logo and name to the mode. |
 | `dmr2` | DMR in **duplex** (both timeslots) |
 | `error` | the modem reported an error |
 | `lockout` | the modem is locked out |
@@ -219,7 +219,7 @@ is empty the element is not drawn**, so you can place optional lines freely.
 |---|---|---|
 | `$src` | source line | `R MW0MWZ` |
 | `$dst` | destination line | `TS2 TG23526`, `TG10200`, `CQCQCQ` |
-| `$info` | third line | `via REF001 C`, `at CA-XLX427` |
+| `$info` | third line (M17: the text message) | `via REF001 C`, `at CA-XLX427` |
 | `$ta` | talker alias (DMR) | `Jonathan G4KLX` |
 | `$rssi1` | signal line | `RSSI -84dBm` |
 | `$ber1` | error rate | `BER 0.5%` |

@@ -360,6 +360,7 @@ static uint16_t accentFor(unsigned char mode)
 	case MODE_YSF:    return RGB(90, 70, 190);   // violet
 	case MODE_P25:    return RGB(225, 120, 0);   // amber
 	case MODE_NXDN:   return RGB(0, 160, 95);    // green
+	case MODE_M17:    return RGB(200, 45, 45);   // red
 	case MODE_POCSAG: return RGB(210, 60, 120);  // pink
 	case MODE_FM:     return RGB(110, 120, 130); // grey
 	default:          return RGB(25, 160, 225);  // MMDVM blue
@@ -505,6 +506,13 @@ void CFrameBufferCanvas::drawEmblem(unsigned char mode, uint16_t accent, double 
 		fillCircleAA(cx, cy, s * 0.11, darken(accent, 0.06));
 		break;
 	}
+	case MODE_M17: {   // lightning bolt
+		std::vector<double> p = { cx + s * 0.08, cy - s * 0.34, cx - s * 0.22, cy + s * 0.04,
+					  cx - s * 0.02, cy + s * 0.04, cx - s * 0.08, cy + s * 0.34,
+					  cx + s * 0.22, cy - s * 0.04, cx + s * 0.02, cy - s * 0.04 };
+		fillPolyAA(p, W);
+		break;
+	}
 	case MODE_POCSAG: {
 		fillCircleAA(cx, cy + s * 0.16, s * 0.07, W);
 		ringAA(cx, cy + s * 0.16, s * 0.2, s * 0.145, W);
@@ -596,6 +604,7 @@ const char* CFrameBufferCanvas::modeName(unsigned char mode)
 	case MODE_YSF:    return "FUSION";
 	case MODE_P25:    return "P25";
 	case MODE_NXDN:   return "NXDN";
+	case MODE_M17:    return "M17";
 	case MODE_POCSAG: return "POCSAG";
 	case MODE_FM:     return "FM";
 	default:          return "MMDVM";
@@ -1012,6 +1021,22 @@ void CFrameBufferCanvas::writeNXDNInt(const std::string& source, bool group, uns
 void CFrameBufferCanvas::writeNXDNRSSIInt(int rssi) { writeDStarRSSIInt(rssi); }
 void CFrameBufferCanvas::writeNXDNBERInt(float ber) { writeDStarBERInt(ber); }
 void CFrameBufferCanvas::clearNXDNInt() { clearDStarInt(); }
+
+void CFrameBufferCanvas::writeM17Int(const std::string& source, const std::string& dest, const std::string& type)
+{
+	clearCallFields();
+	char buf[128];
+	::snprintf(buf, sizeof(buf), "%s %s", type.c_str(), source.c_str()); setField("src", buf);
+	setField("dst", dest);
+	m_mode = MODE_M17;
+	touchActivity();
+	markDirty();
+}
+
+void CFrameBufferCanvas::writeM17RSSIInt(int rssi) { writeDStarRSSIInt(rssi); }
+void CFrameBufferCanvas::writeM17BERInt(float ber) { writeDStarBERInt(ber); }
+void CFrameBufferCanvas::writeM17TextInt(const std::string& text) { setField("info", text); markDirty(); }
+void CFrameBufferCanvas::clearM17Int() { clearDStarInt(); }
 
 void CFrameBufferCanvas::writePOCSAGInt(uint32_t ric, const std::string& message)
 {
