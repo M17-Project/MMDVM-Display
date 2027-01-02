@@ -21,6 +21,8 @@ on:
 
 permissions:
   contents: read
+  # To comment on the pull request
+  pull-requests: write
 
 jobs:
   sync:
@@ -111,8 +113,15 @@ jobs:
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/${{ steps.check.outputs.pr }}" -F body=@body.md --jq .html_url | tee -a "$GITHUB_STEP_SUMMARY"
           else
             # Maintainer edits would need write access to G4KLX's repository
-            gh pr create -R "$GITHUB_REPOSITORY" --base master --head g4klx:master --no-maintainer-edit \
-              --title "Merge G4KLX's master" --body-file body.md | tee -a "$GITHUB_STEP_SUMMARY"
+            url=$(gh pr create -R "$GITHUB_REPOSITORY" --base master --head g4klx:master --no-maintainer-edit \
+              --title "Merge G4KLX's master" --body-file body.md)
+            echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+
+            # SYNC_TOKEN is jancona's, and GitHub doesn't send notifications for pull requests opened with it.
+            # A comment made with the workflow's token does.
+            GH_TOKEN="${{ github.token }}" gh api "repos/$GITHUB_REPOSITORY/issues/${url##*/}/comments" \
+              -f body="@jancona G4KLX's master has new commits to merge." --jq .html_url \
+              || echo "::warning::Couldn't comment on $url"
           fi
 
           if [ "${{ steps.test.outputs.merge }}" != "clean" ] || [ "${{ steps.test.outputs.build }}" = "failed" ]; then
